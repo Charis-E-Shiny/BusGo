@@ -13,7 +13,7 @@ Thanks for helping improve Bus Go. Keep the prototype's limitations clear: bus-t
 
 1. Install Android Studio, JDK 17 or later, and Android SDK 36.
 2. Set up Firebase Authentication and the local `app/google-services.json` file as described in the README.
-3. Configure Maps and Places API access locally. Keep API keys out of commits.
+3. Add a restricted `MAPS_API_KEY` to the root `local.properties` file and enable Maps and Places API access. Keep API keys out of commits.
 4. Open the project in Android Studio and sync Gradle.
 
 ## Validate changes

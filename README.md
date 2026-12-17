@@ -12,7 +12,7 @@ Bus Go is an Android app prototype for exploring bus routes and nearby stops. It
 - **Route search:** Filter routes and stops using the route data bundled in `routes.csv`.
 - **Favourites:** Save and remove favourite routes on the device.
 - **Nearby stops:** Use your location and Google Places to search for nearby bus stations and open directions in Google Maps.
-- **Bus tracker demo:** Explore sample route schedules; arrival times and status are not live.
+- **Bus tracker:** The in-app schedule is sample data; use its link to open the official BMTC timetable/AVLS portal for current information.
 - **Trusted contacts and SOS:** Choose contacts and send them an SMS containing your last known location when you confirm SOS and grant the required permissions.
 
 ## Technology
@@ -44,7 +44,7 @@ Bus Go is an Android app prototype for exploring bus routes and nearby stops. It
 
 3. Download the Firebase Android configuration file and place it at `app/google-services.json`. This file is ignored by Git; do not commit it.
 
-4. Enable the required Google Maps and Places APIs in Google Cloud, and configure a Maps API key for local development. Restrict the key to this app and the APIs it needs. Do not commit API keys or other credentials.
+4. Enable the required Google Maps and Places APIs in Google Cloud. Add `MAPS_API_KEY=your-restricted-key` to the root `local.properties` file (alongside any `sdk.dir` entry Android Studio created). Restrict the key to this app and the APIs it needs. `local.properties` is ignored by Git; do not commit API keys or other credentials.
 
 5. Sync Gradle, then build or test:
 
@@ -70,7 +70,7 @@ gradle/                             Gradle wrapper and dependency versions
 ## Before using or releasing
 
 - The bus tracker displays hard-coded sample schedules, not live transit data.
-- Review [SECURITY.md](SECURITY.md): this prototype stores account-related information insecurely and should not be used with real passwords until that is fixed.
+- Review [SECURITY.md](SECURITY.md): profile details and trusted contacts are stored locally, and Google API keys embedded in an app can be extracted. Avoid sensitive personal data and restrict any API keys.
 - Review [PRIVACY.md](PRIVACY.md) and prepare an accurate, legally reviewed privacy notice before public distribution.
 - Restrict and rotate any API keys that have been committed or shared. Mobile app keys can be extracted from an APK.
 - Test sign-in, permissions, location, and SMS behavior on supported devices before distribution.

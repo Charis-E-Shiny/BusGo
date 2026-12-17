@@ -1,16 +1,16 @@
 package com.example.buss
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.ImageButton
-import android.widget.ProgressBar
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
@@ -23,7 +23,6 @@ class BusTrackerActivity : AppCompatActivity() {
 
     private val routes = listOf("Select Route", "201R (Majestic)", "335E (KBS)", "500C (Silk Board)")
     private lateinit var routeSpinner: Spinner
-    private lateinit var loadingProgressBar: ProgressBar
     private lateinit var statusTextView: TextView
     private lateinit var scheduleRecyclerView: RecyclerView
 
@@ -31,17 +30,25 @@ class BusTrackerActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_bus_tracker)
 
-        val userName = AppPrefsHelper.getName(this).ifEmpty { SharedPreferencesHelper.getUserName(this) }
-        Toast.makeText(this, "Welcome, $userName! Tracking your bus...", Toast.LENGTH_SHORT).show()
-
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener {
             finish()
         }
 
         routeSpinner = findViewById(R.id.routeSpinner)
-        loadingProgressBar = findViewById(R.id.loadingProgressBar)
         statusTextView = findViewById(R.id.statusTextView)
         scheduleRecyclerView = findViewById(R.id.scheduleRecyclerView)
+
+        findViewById<Button>(R.id.btnOfficialBmtc).setOnClickListener {
+            val portalIntent = Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse(getString(R.string.official_bmtc_portal_url))
+            )
+            try {
+                startActivity(portalIntent)
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(this, R.string.no_browser_available, Toast.LENGTH_SHORT).show()
+            }
+        }
 
         setupSpinner()
         scheduleRecyclerView.layoutManager = LinearLayoutManager(this)
@@ -95,33 +102,25 @@ class BusTrackerActivity : AppCompatActivity() {
                     return
                 }
 
-                showLoadingAndData()
+                showSampleSchedule()
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
     }
 
-    private fun showLoadingAndData() {
-        loadingProgressBar.visibility = View.VISIBLE
-        statusTextView.visibility = View.GONE
-        scheduleRecyclerView.visibility = View.GONE
+    private fun showSampleSchedule() {
+        val selectedRoute = routeSpinner.selectedItem.toString()
+        statusTextView.text = getString(R.string.sample_schedule_status, selectedRoute)
+        statusTextView.visibility = View.VISIBLE
 
-        Handler(Looper.getMainLooper()).postDelayed({
-            loadingProgressBar.visibility = View.GONE
-            statusTextView.visibility = View.VISIBLE
-            scheduleRecyclerView.visibility = View.VISIBLE
-            
-            statusTextView.text = "Next bus in 5 minutes"
-            
-            val dummyData = listOf(
-                BusSchedule("10:00 AM", "Electronic City", "On Time"),
-                BusSchedule("10:15 AM", "Silk Board", "Delayed"),
-                BusSchedule("10:30 AM", "HSR Layout", "On Time"),
-                BusSchedule("10:45 AM", "Koramangala", "On Time")
-            )
-            scheduleRecyclerView.adapter = BusScheduleAdapter(dummyData)
-        }, 1000)
+        val sampleSchedules = listOf(
+            BusSchedule("10:00 AM", "Electronic City", "Sample"),
+            BusSchedule("10:15 AM", "Silk Board", "Sample"),
+            BusSchedule("10:30 AM", "HSR Layout", "Sample"),
+            BusSchedule("10:45 AM", "Koramangala", "Sample")
+        )
+        scheduleRecyclerView.adapter = BusScheduleAdapter(sampleSchedules)
     }
 
     class BusScheduleAdapter(private val schedules: List<BusSchedule>) :

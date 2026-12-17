@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.auth.FirebaseAuth
 
 class SplashActivity : AppCompatActivity() {
 
@@ -13,7 +14,7 @@ class SplashActivity : AppCompatActivity() {
         setContentView(R.layout.activity_splash)
 
         Handler(Looper.getMainLooper()).postDelayed({
-            if (AppPrefsHelper.isLoggedIn(this)) {
+            if (FirebaseAuth.getInstance().currentUser != null) {
                 startActivity(Intent(this, HomeActivity::class.java))
             } else {
                 startActivity(Intent(this, LoginActivity::class.java))

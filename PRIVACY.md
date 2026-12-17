@@ -7,7 +7,7 @@
 Based on the application code and dependencies in this repository:
 
 - Firebase Authentication handles email/password and Google sign-in credentials and account identity.
-- The app stores profile details such as name, email, mobile number, and gender in Android SharedPreferences. Some account-related values are handled locally by the app.
+- The app stores profile details such as name, email, mobile number, and gender in Android SharedPreferences. Previously saved local passwords are removed from preferences the next time the app reads them; new passwords are not stored there.
 - Favourite routes, user display details, and trusted contact names and phone numbers are stored locally on the device using SharedPreferences.
 - When a user selects **Nearby Stops**, the app can access the device's last known location and sends location/search requests to Google Maps and Places services to display nearby results.
 - When a user confirms SOS and grants location and SMS permissions, the app sends an SMS to each saved trusted contact. The message includes a Google Maps link for the last known location, or a notice that location is unavailable.
@@ -18,7 +18,7 @@ Based on the application code and dependencies in this repository:
 
 This repository does not define a retention schedule, a complete account-data export or deletion workflow, a privacy contact, or a user-facing privacy notice. Removing an account from the app does not by itself establish that all related data held by service providers is deleted.
 
-The current app stores account-related information, including passwords, in local preferences without a suitable secure-storage design. Do not use real account passwords or sensitive personal data with this prototype until this is addressed. Review [SECURITY.md](SECURITY.md) before testing or distributing it.
+The app's profile data and trusted contacts are stored locally on the device. Review [SECURITY.md](SECURITY.md) before testing or distributing it, and do not use sensitive personal data with this prototype.
 
 ## Release checklist
 

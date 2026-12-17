@@ -28,6 +28,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import org.json.JSONArray
 import org.json.JSONObject
+import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 
 class ProfileActivity : AppCompatActivity() {
@@ -194,7 +195,6 @@ class ProfileActivity : AppCompatActivity() {
             this, 
             name, 
             AppPrefsHelper.getEmail(this) ?: "", 
-            AppPrefsHelper.getPassword(this) ?: "",
             AppPrefsHelper.getMobile(this),
             gender
         )
@@ -222,7 +222,6 @@ class ProfileActivity : AppCompatActivity() {
                         this, 
                         AppPrefsHelper.getName(this), 
                         email, 
-                        AppPrefsHelper.getPassword(this) ?: "",
                         mobile,
                         AppPrefsHelper.getGender(this)
                     )
@@ -286,35 +285,55 @@ class ProfileActivity : AppCompatActivity() {
             .create().apply {
                 show()
                 getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                    val currentStored = AppPrefsHelper.getPassword(this@ProfileActivity)
                     val enteredCurrent = etCurrent.text.toString()
                     val newPass = etNew.text.toString()
                     val confirmPass = etConfirm.text.toString()
+                    val user = FirebaseAuth.getInstance().currentUser
 
-                    if (enteredCurrent != currentStored) {
-                        etCurrent.error = "Incorrect current password"
-                        return@setOnClickListener
+                    when {
+                        user == null -> Toast.makeText(
+                            this@ProfileActivity,
+                            "Please sign in again before changing your password.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        user.providerData.none { it.providerId == EmailAuthProvider.PROVIDER_ID } ->
+                            Toast.makeText(
+                                this@ProfileActivity,
+                                "Change your password with your sign-in provider.",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        newPass.length < 6 -> etNew.error = "Password must be at least 6 characters"
+                        newPass != confirmPass -> etConfirm.error = "Passwords do not match"
+                        user.email.isNullOrBlank() -> Toast.makeText(
+                            this@ProfileActivity,
+                            "This account does not have an email address.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        else -> {
+                            val credential = EmailAuthProvider.getCredential(user.email!!, enteredCurrent)
+                            user.reauthenticate(credential).addOnCompleteListener(this@ProfileActivity) { reauthTask ->
+                                if (reauthTask.isSuccessful) {
+                                    user.updatePassword(newPass)
+                                        .addOnCompleteListener(this@ProfileActivity) { updateTask ->
+                                            if (updateTask.isSuccessful) {
+                                                Toast.makeText(
+                                                    this@ProfileActivity,
+                                                    "Password changed successfully.",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                                dismiss()
+                                            } else {
+                                                etNew.error = updateTask.exception?.localizedMessage
+                                                    ?: "Unable to update password."
+                                            }
+                                        }
+                                } else {
+                                    etCurrent.error = reauthTask.exception?.localizedMessage
+                                        ?: "Current password is incorrect."
+                                }
+                            }
+                        }
                     }
-                    if (newPass.isEmpty()) {
-                        etNew.error = "New password cannot be empty"
-                        return@setOnClickListener
-                    }
-                    if (newPass != confirmPass) {
-                        etConfirm.error = "Passwords do not match"
-                        return@setOnClickListener
-                    }
-
-                    // Save new password
-                    AppPrefsHelper.saveUser(
-                        this@ProfileActivity,
-                        AppPrefsHelper.getName(this@ProfileActivity),
-                        AppPrefsHelper.getEmail(this@ProfileActivity) ?: "",
-                        newPass,
-                        AppPrefsHelper.getMobile(this@ProfileActivity),
-                        AppPrefsHelper.getGender(this@ProfileActivity)
-                    )
-                    Toast.makeText(this@ProfileActivity, "Password Changed Successfully", Toast.LENGTH_SHORT).show()
-                    dismiss()
                 }
             }
     }

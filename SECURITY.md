@@ -2,7 +2,7 @@
 
 ## Project status
 
-Bus Go is a prototype and is not ready for production use with real accounts or sensitive personal data. Account-related information, including passwords, is stored in local preferences without an appropriate secure-storage design. The app also contains client-side configuration for Google services; values shipped in an Android app can be extracted.
+Bus Go is a prototype and is not ready for production use with sensitive personal data. Profile details and trusted contacts are stored in local preferences. Google Maps API keys are bundled in the Android app at build time and can be extracted, so they must be restricted.
 
 ## Reporting a vulnerability
 
@@ -16,7 +16,7 @@ Do not include real credentials, personal information, contact details, or locat
 
 ## Security notes
 
-- Do not use real passwords or sensitive personal data with the current prototype.
+- Do not use sensitive personal data with the current prototype.
 - Do not commit `google-services.json`, API keys, signing keys, or other credentials.
 - Restrict Google API keys to the required APIs and Android application. Rotate any key that has been committed or exposed.
 - Treat all values shipped in an APK as public; keep private credentials and privileged operations on a trusted backend.

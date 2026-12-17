@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Namma BMTC</string>
-    <string name="google_maps_key">AIzaSyAzrkD2eVELEcFHuNLntpOQrkWl2pDRY4A</string>
 
     <!-- Nearby Stops Screen -->
     <string name="title_nearby_stops">Nearby Stops</string>
@@ -36,7 +35,11 @@
     <string name="title_bus_tracker">Bus Tracker</string>
     <string name="title_favourites">Favourites</string>
     <string name="select_route">Select Route</string>
-    <string name="next_bus_msg">Next bus in 5 minutes</string>
+    <string name="sample_schedule_notice">In-app schedules are sample data, not live arrivals.</string>
+    <string name="sample_schedule_status">Sample schedule for %1$s (not live data).</string>
+    <string name="open_official_bmtc_portal">Open official BMTC portal</string>
+    <string name="official_bmtc_portal_url">https://nammabmtcapp.karnataka.gov.in/commuter/time-table</string>
+    <string name="no_browser_available">No browser is available to open the BMTC portal.</string>
     <string name="no_favourites">No favourites saved yet</string>
 
     <!-- Route Search (M2) -->
@@ -58,6 +61,4 @@
     <string name="male">Male</string>
     <string name="female">Female</string>
     <string name="other">Other</string>
-
-    <string name="default_web_client_id">540176504267-g9t6h1aq38pltu5qqo5jpod3pb65h5mk.apps.googleusercontent.com</string>
 </resources>
